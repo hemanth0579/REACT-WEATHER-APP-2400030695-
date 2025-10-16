@@ -1,0 +1,52 @@
+// App.jsx
+import React, { useState } from "react";
+import axios from "axios";
+import "./App.css";
+
+function App() {
+  const [city, setCity] = useState("");
+  const [weather, setWeather] = useState(null);
+  const [error, setError] = useState("");
+
+  const apiKey = "YOUR_API_KEY"; // Replace with your OpenWeatherMap API key
+
+  const getWeather = async () => {
+    try {
+      const response = await axios.get(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`
+      );
+      setWeather(response.data);
+      setError("");
+    } catch (err) {
+      setError("City not found. Please enter a valid city name.");
+      setWeather(null);
+    }
+  };
+
+  return (
+    <div className="weather-app">
+      <h2>🌤️ React Weather App</h2>
+
+      <input
+        type="text"
+        value={city}
+        placeholder="Enter city name"
+        onChange={(e) => setCity(e.target.value)}
+      />
+      <button onClick={getWeather}>Get Weather</button>
+
+      {error && <p className="error">{error}</p>}
+
+      {weather && (
+        <div className="weather-details">
+          <h3>{weather.name}</h3>
+          <p>🌡 Temperature: {weather.main.temp} °C</p>
+          <p>💧 Humidity: {weather.main.humidity}%</p>
+          <p>☁ Condition: {weather.weather[0].main}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
